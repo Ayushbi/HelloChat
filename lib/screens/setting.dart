@@ -4,7 +4,9 @@ import 'package:demo_app/provider/theme_provider.dart';
 import 'package:demo_app/authentication/auth.dart';
 import 'package:demo_app/screens/feedback.dart';
 import 'package:demo_app/screens/login.dart';
+import 'package:demo_app/screens/register.dart';
 import 'package:demo_app/services/Profile.dart';
+import 'package:demo_app/services/secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -77,7 +79,7 @@ class _SettingState extends ConsumerState<Setting> {
               child: CircleAvatar(
                 radius: 78,
                 backgroundImage: profileImage != null
-                    ? NetworkImage( "http://10.0.2.2:8000/storage/$profileImage")
+                    ? NetworkImage("http://10.0.2.2:8000/storage/$profileImage")
                     : null,
               ),
             ),
@@ -87,8 +89,10 @@ class _SettingState extends ConsumerState<Setting> {
               title: Text("Theme"),
               trailing: Switch(
                 value: ref.watch(ThemeProvider),
-                onChanged: (value) {
+                onChanged: (value) async {
                   ref.read(ThemeProvider.notifier).state = value;
+                  final sharedPrefs = await SharedPreferences.getInstance();
+                  await sharedPrefs.setBool("dark", value);
                 },
               ),
             ),
@@ -107,14 +111,19 @@ class _SettingState extends ConsumerState<Setting> {
               leading: Icon(Icons.login),
               title: Text("logout"),
               onTap: () async {
-                SharedPreferences token = await SharedPreferences.getInstance();
-                final key = await token.remove('token');
-                if (key) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => login()),
-                  );
-                }
+                await SecureStorage().deleteKey();
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    duration: Duration(seconds: 2),
+                    content: Text("Logout Successfully"),
+                  ),
+                );
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => register()),
+                  (route) => false,
+                );
               },
             ),
             ListTile(

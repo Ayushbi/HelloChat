@@ -2,6 +2,7 @@ import 'package:demo_app/authentication/auth_login.dart';
 
 import 'package:demo_app/screens/navigation.dart';
 import 'package:demo_app/screens/register.dart';
+import 'package:demo_app/services/secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -111,13 +112,16 @@ class _loginState extends State<login> {
                             password.text,
                           );
                           if (data['success'] == true) {
-                            SharedPreferences login_token =
-                                await SharedPreferences.getInstance();
-                            await login_token.setString("token", data['token']);
-                            await login_token.setString(
-                              "id",
-                              data['user_id'].toString(),
+                            await SecureStorage().saveKey(data['token']);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  data['msg'] ?? "Login successful",
+                                ),
+                                duration: Duration(seconds: 2),
+                              ),
                             );
+
                             Navigator.pushAndRemoveUntil(
                               context,
                               MaterialPageRoute(
@@ -128,7 +132,7 @@ class _loginState extends State<login> {
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(data['error'] ?? "login failed"),
+                                content: Text(data['msg'] ?? "login failed"),
                                 duration: Duration(seconds: 1),
                               ),
                             );

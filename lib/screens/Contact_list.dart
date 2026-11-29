@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:demo_app/services/userInfo.dart';
+import 'package:demo_app/utils/%20%20%20%20phone_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:share_plus/share_plus.dart';
@@ -14,7 +16,8 @@ class ContactList extends StatefulWidget {
 class _ContactListState extends State<ContactList> {
   List<Contact> contacts = [];
   bool Loading = true;
-  bool processing=false;
+
+  Set<int> processing_index = {};
 
   @override
   void initState() {
@@ -86,32 +89,57 @@ class _ContactListState extends State<ContactList> {
                             : 'No phone number',
                       ),
 
-                      trailing: processing
+                      trailing: processing_index.contains(index)
                           ? SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
-                      )
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : Icon(Icons.sim_card),
                       onTap: () async {
-                        if (contacts[index].phones.isNotEmpty) {
-                          setState(() {
-                            processing = true;
-                          });
-                          await Future.delayed(Duration(seconds: 3),);
-                          SharePlus.instance.share(
-                            ShareParams(
-                              title: "Contact is not registered. Share this app!",
-                              text: 'Hey! Try my chat app.',
-                            ),
+                        try {
+                          if (contacts[index].phones.isNotEmpty) {
+                            setState(() {
+                              processing_index.add(index);
+                            });
 
-                          );
-                          setState(() {
-                            processing = false;
-                          });
-                        } else {}
+                            await Future.delayed(Duration(seconds: 1));
+
+                            final phone = contacts[index].phones.first.number;
+                            final normalizedPhone = normalizePhone(phone);
+
+                            final result = await Userinfo.checkuser(normalizedPhone);
+
+                            if (!mounted) return;
+
+                            if (result['user'] == true) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  duration: Duration(seconds: 1),
+                                  content: Text("user registered"),
+                                ),
+                              );
+                            } else {
+                              SharePlus.instance.share(
+                                ShareParams(
+                                  title:
+                                      "Contact is not registered. Share this app!",
+                                  text: 'Hey! Try my chat app.',
+                                ),
+                              );
+                            }
+                          }
+                        } catch (e) {
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text("Error${e}")));
+                        } finally {
+                          if (mounted) {
+                            setState(() {
+                              processing_index.remove(index);
+                            });
+                          }
+                        }
                       },
                     );
                   },

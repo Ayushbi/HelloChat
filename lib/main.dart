@@ -1,5 +1,6 @@
 import 'package:demo_app/screens/navigation.dart';
 import 'package:demo_app/screens/register.dart';
+import 'package:demo_app/screens/splash.dart';
 
 import 'package:flutter/material.dart';
 
@@ -7,8 +8,15 @@ import 'package:demo_app/provider/theme_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(ProviderScope(child: demo()));
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final sharedPrefs = await SharedPreferences.getInstance();
+  final savedTheme = sharedPrefs.getBool("dark") ?? false;
+  runApp(ProviderScope(
+    overrides: [
+      ThemeProvider.overrideWith((ref)=>savedTheme),
+    ],
+      child: demo()));
 }
 
 class demo extends ConsumerStatefulWidget {
@@ -24,15 +32,6 @@ class _demoState extends ConsumerState<demo> {
   @override
   void initState() {
     super.initState();
-    Login();
-  }
-
-  Future<void> Login() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString("token");
-    setState(() {
-      checklogin = token != null && token.isNotEmpty;
-    });
   }
 
   @override
@@ -44,8 +43,8 @@ class _demoState extends ConsumerState<demo> {
       themeMode: istheme ? ThemeMode.dark : ThemeMode.light,
 
       debugShowCheckedModeBanner: false,
-      // home: checklogin ? ChatSection() : login(),
-      home: register(),
+
+      home: splashscreen(),
     );
   }
 }

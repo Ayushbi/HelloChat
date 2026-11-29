@@ -1,5 +1,6 @@
 import 'package:demo_app/authentication/auth.dart';
 import 'package:demo_app/screens/login.dart';
+import 'package:demo_app/screens/navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
@@ -42,7 +43,10 @@ class _registerState extends ConsumerState<register> {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
+    final height = MediaQuery
+        .of(context)
+        .size
+        .height;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -131,7 +135,7 @@ class _registerState extends ConsumerState<register> {
                                       return "Mobile number must contain 10 digits";
                                     }
 
-                                    if (confirm_phone != phone.text) {
+                                    if (value != phone.text) {
                                       return "Mobile numbers do not match";
                                     }
 
@@ -242,7 +246,7 @@ class _registerState extends ConsumerState<register> {
                                     if (!value.contains('@gmail.com')) {
                                       return "Please enter a valid Gmail address";
                                     }
-                                    if (confirm_email != email.text) {
+                                    if (value != email.text) {
                                       return "Email do not match";
                                     }
 
@@ -254,7 +258,7 @@ class _registerState extends ConsumerState<register> {
 
                                 Row(
                                   mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                  MainAxisAlignment.spaceBetween,
                                   children: [
                                     ElevatedButton(
                                       onPressed: () {
@@ -320,6 +324,7 @@ class _registerState extends ConsumerState<register> {
                             child: Column(
                               children: [
                                 TextFormField(
+                                  enableInteractiveSelection: false,
                                   controller: pass,
                                   obscureText: !pass_show,
                                   decoration: InputDecoration(
@@ -358,6 +363,7 @@ class _registerState extends ConsumerState<register> {
                                 SizedBox(height: height * 0.01),
 
                                 TextFormField(
+                                  enableInteractiveSelection: false,
                                   controller: confirm_pass,
                                   obscureText: !confirm_pass_show,
                                   decoration: InputDecoration(
@@ -374,7 +380,7 @@ class _registerState extends ConsumerState<register> {
                                       onPressed: () {
                                         setState(() {
                                           confirm_pass_show =
-                                              !confirm_pass_show;
+                                          !confirm_pass_show;
                                         });
                                       },
                                     ),
@@ -385,7 +391,7 @@ class _registerState extends ConsumerState<register> {
                                       return "Fill details";
                                     }
 
-                                    if (confirm_pass != pass.text) {
+                                    if (value != pass.text) {
                                       return "Password mismatched";
                                     }
                                     if (!RegExp(
@@ -441,6 +447,10 @@ class _registerState extends ConsumerState<register> {
                                             confirm_phone.clear();
                                             confirm_pass.clear();
                                             pass.clear();
+                                            Navigator.pushAndRemoveUntil(
+                                                context, MaterialPageRoute(
+                                                builder: (context) =>
+                                                    login()), (route) => false);
                                           }
                                         } catch (e) {
                                           print("error: ${e}");
@@ -469,7 +479,7 @@ class _registerState extends ConsumerState<register> {
                                     children: [
                                       TextSpan(
                                         text:
-                                            "Terms, Data Policy and Cookies Policy",
+                                        "Terms, Data Policy and Cookies Policy",
                                       ),
                                     ],
                                   ),
